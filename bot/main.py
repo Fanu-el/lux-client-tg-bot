@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from telegram import Bot, BotCommand, Update
 
 from app.settings import settings
-from app.services.handlers import handle_message, handle_callback_query
+from app.handlers import handle_message, handle_callback_query, init as init_handlers
 
 logging.basicConfig(
     level=logging.INFO,
@@ -15,6 +15,9 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Lux Telegram Bot")
 bot = Bot(token=settings.telegram_token)
+
+# Inject bot instance into handlers that need it for loaders
+init_handlers(bot)
 
 
 def _build_webhook_target() -> str:
@@ -53,6 +56,7 @@ async def set_commands() -> dict:
     """Register bot commands with Telegram."""
     commands = [
         BotCommand("start", "Welcome screen"),
+        BotCommand("menu", "Show main menu"),
         BotCommand("help", "Show all commands"),
         BotCommand("register", "Create a new account"),
         BotCommand("login", "Sign in to your account"),
@@ -61,6 +65,9 @@ async def set_commands() -> dict:
         BotCommand("newchat", "Start a new chat session"),
         BotCommand("chats", "List & switch between chats"),
         BotCommand("deletechat", "Delete a chat session"),
+        BotCommand("renamechat", "Rename the active chat"),
+        BotCommand("editprofile", "Edit your display name"),
+        BotCommand("model", "Select AI model"),
     ]
     result = await bot.set_my_commands(commands)
     if not result:

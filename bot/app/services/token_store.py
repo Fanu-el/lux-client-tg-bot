@@ -108,3 +108,23 @@ async def clear_active_session(user_id: int) -> None:
     """Delete the active session record for a Telegram user."""
     key = f"lux:session:{user_id}"
     await _get_client().delete(key)
+
+# ──────────────────────────────────────────────
+# LLM model preference
+# ──────────────────────────────────────────────
+
+_MODEL_TTL = 60 * 60 * 24 * 30  # 30 days
+_DEFAULT_MODEL = "gemini/gemini-2.5-flash"
+
+
+async def save_llm_model(user_id: int, model_id: str) -> None:
+    """Persist the user's preferred LLM model."""
+    key = f"lux:model:{user_id}"
+    await _get_client().set(key, model_id, ex=_MODEL_TTL)
+
+
+async def get_llm_model(user_id: int) -> str:
+    """Return the user's preferred LLM model, falling back to the default."""
+    key = f"lux:model:{user_id}"
+    value = await _get_client().get(key)
+    return value or _DEFAULT_MODEL

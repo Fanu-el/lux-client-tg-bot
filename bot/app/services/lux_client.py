@@ -190,6 +190,16 @@ class LuxClient:
     async def delete_chat(self, user_id: int, session_id: str) -> None:
         await self._authed_request(user_id, "DELETE", f"/chats/{session_id}")
 
+    async def rename_chat(self, user_id: int, session_id: str, title: str) -> dict:
+        return await self._authed_request(
+            user_id, "PATCH", f"/chats/{session_id}", json={"title": title}
+        )
+
+    async def update_profile(self, user_id: int, name: str) -> dict:
+        return await self._authed_request(
+            user_id, "PATCH", "/users/update-profile", json={"name": name}
+        )
+
     async def send_message(
         self,
         user_id: int,
