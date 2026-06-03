@@ -7,6 +7,8 @@ from telegram import Bot, BotCommand, Update
 from app.settings import settings
 from app.handlers import handle_message, handle_callback_query, init as init_handlers
 
+import utils.transport
+import utils.session
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s  %(levelname)-8s  %(name)s  %(message)s",
@@ -60,6 +62,7 @@ async def set_commands() -> dict:
         BotCommand("help", "Show all commands"),
         BotCommand("register", "Create a new account"),
         BotCommand("login", "Sign in to your account"),
+        BotCommand("forgotpassword", "Reset your password"),
         BotCommand("logout", "Sign out"),
         BotCommand("me", "View your profile"),
         BotCommand("newchat", "Start a new chat session"),

@@ -5,7 +5,8 @@ Two strategies:
   - typing_action()      — shows the native "typing…" status in the chat header.
                            Lightweight, use for quick API calls (login, profile, etc.)
   - ThinkingMessage      — sends a placeholder message that animates through frames
-                           while waiting, then is edited with the real response.
+                           while waiting, then is edited with the real response
+                           rendered in MarkdownV2.
                            Use for AI chat where latency can be several seconds.
 """
 import asyncio
@@ -16,6 +17,8 @@ from typing import AsyncIterator
 from telegram import Message, Bot
 from telegram.constants import ChatAction, ParseMode
 from telegram.error import TelegramError
+
+from app.handlers.markdown import md_to_tgv2
 
 logger = logging.getLogger(__name__)
 
@@ -143,12 +146,22 @@ class ThinkingMessage:
                 pass
 
     async def finish(self, text: str, **kwargs) -> None:
-        """Replace the placeholder with the final response text."""
+        """Replace the placeholder with the final response rendered in MarkdownV2."""
         await self._stop_animation()
         try:
-            await self._message.edit_text(text, parse_mode=ParseMode.HTML, **kwargs)
+            tg_text = md_to_tgv2(text)
+            await self._message.edit_text(
+                tg_text,
+                parse_mode=ParseMode.MARKDOWN_V2,
+                **kwargs,
+            )
         except TelegramError as exc:
-            logger.warning("Could not edit thinking message: %s", exc)
+            logger.warning("MarkdownV2 render failed (%s), falling back to plain text", exc)
+            # Fallback: send as plain text so the user always gets a response
+            try:
+                await self._message.edit_text(text)
+            except TelegramError as exc2:
+                logger.warning("Could not edit thinking message: %s", exc2)
 
     async def error(self, message: str) -> None:
         """Replace the placeholder with an error message."""

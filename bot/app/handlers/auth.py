@@ -33,7 +33,13 @@ async def handle_login(update: Update) -> None:
         )
         return
     await token_store.save_state(user_id, {"awaiting": "login_email"})
-    await send(update, "🔑 <b>Login</b>\n\nPlease enter your <b>email address</b>:")
+    await update.message.reply_text(
+        "🔑 <b>Login</b>\n\nPlease enter your <b>email address</b>:",
+        parse_mode=ParseMode.HTML,
+        reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardButton("🔐 Forgot Password?", callback_data="action_forgot_password"),
+        ]]),
+    )
 
 
 async def handle_register(update: Update) -> None:
@@ -47,6 +53,19 @@ async def handle_register(update: Update) -> None:
         return
     await token_store.save_state(user_id, {"awaiting": "register_name"})
     await send(update, "📝 <b>Register</b>\n\nWhat's your <b>name</b>?")
+
+
+async def handle_forgot_password(update: Update) -> None:
+    user_id = update.effective_user.id
+    if await is_logged_in(user_id):
+        await update.message.reply_text(
+            "⚠️ You're already logged in. Use /logout first if you want to reset your password.",
+            parse_mode=ParseMode.HTML,
+            reply_markup=main_menu_keyboard(),
+        )
+        return
+    await token_store.save_state(user_id, {"awaiting": "forgot_email"})
+    await send(update, "🔐 <b>Forgot Password</b>\n\nEnter your <b>email address</b> and we'll send a reset code:")
 
 
 async def handle_logout(update: Update) -> None:
@@ -243,6 +262,9 @@ async def cb_login(query, user_id: int) -> None:
     await query.edit_message_text(
         "🔑 <b>Login</b>\n\nPlease send your <b>email address</b>:",
         parse_mode=ParseMode.HTML,
+        reply_markup=InlineKeyboardMarkup([[
+            InlineKeyboardButton("🔐 Forgot Password?", callback_data="action_forgot_password"),
+        ]]),
     )
 
 

@@ -167,7 +167,8 @@ async def handle_chat_message(update: Update) -> None:
     try:
         llm_model = await token_store.get_llm_model(user_id)
         result = await lux.send_message(user_id, session_id, content, llm_model=llm_model)
-        await thinking.finish(esc(result["assistant_message"]["content"]))
+        # Pass raw markdown — ThinkingMessage.finish converts it to MarkdownV2
+        await thinking.finish(result["assistant_message"]["content"])
     except LuxApiError as exc:
         if "not found" in exc.message.lower() or "session" in exc.message.lower():
             await token_store.clear_active_session(user_id)

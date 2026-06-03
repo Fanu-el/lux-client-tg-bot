@@ -54,6 +54,7 @@ async def handle_help(update: Update) -> None:
         "<b>Account</b>\n"
         "/register — Create a new account\n"
         "/login — Sign in to your account\n"
+        "/forgotpassword — Reset your password\n"
         "/logout — Sign out\n"
         "/me — View your profile\n"
         "/editprofile — Edit your display name\n\n"
@@ -122,6 +123,7 @@ async def handle_message(update: Update) -> None:
             "login":       auth.handle_login,
             "register":    auth.handle_register,
             "logout":      auth.handle_logout,
+            "forgotpassword": auth.handle_forgot_password,
             "me":          profile.handle_me,
             "editprofile": profile.handle_edit_profile,
             "newchat":     chat.handle_new_chat,

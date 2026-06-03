@@ -42,6 +42,7 @@ def guest_keyboard() -> InlineKeyboardMarkup:
             InlineKeyboardButton("🔑 Login", callback_data="action_login"),
             InlineKeyboardButton("📝 Register", callback_data="action_register"),
         ],
+        [InlineKeyboardButton("🔐 Forgot Password?", callback_data="action_forgot_password")],
     ])
 
 
